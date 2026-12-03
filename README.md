@@ -168,8 +168,3 @@ What it shows:
 - Unit tests (pytest)
 - `SOURCES.md` license details
 
-## AI assistance
-
-This project was built with help from Claude Code (Anthropic), following a plan
-and design decisions I made (see `DECISIONS.md`). I reviewed and ran all code, and
-all results come from real runs.
