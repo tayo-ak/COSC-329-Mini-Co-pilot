@@ -9,3 +9,5 @@ sympy,https://github.com/sympy/sympy,62a9bf72e1f5fcd338e804809d83721a180aaad3,LI
 numpy,https://github.com/numpy/numpy,744cbe9133741f740da7a548d1ef6f873c4b0fcf,LICENSE.txt,498
 click,https://github.com/pallets/click,08b803cf32ceb2ae6a772c62d5da42757a897d44,LICENSE.txt,91
 scrapy,https://github.com/scrapy/scrapy,7cfd335975661534e9f6b7d6e267f01ff1c79bca,LICENSE,557
+thealgorithms,https://github.com/TheAlgorithms/Python,30507bbe41397065728167fb09aa820f9fce8dc7,LICENSE.md,1608
+geekcomputers,https://github.com/geekcomputers/Python,ee2d9142bd9e14c45ab0d3fdcd222b48ff4f9c87,LICENSE.md,813

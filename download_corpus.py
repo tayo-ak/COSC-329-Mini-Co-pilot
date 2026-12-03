@@ -23,6 +23,9 @@ REPOS = {
     "numpy": "https://github.com/numpy/numpy",
     "click": "https://github.com/pallets/click",
     "scrapy": "https://github.com/scrapy/scrapy",
+    # Student-style code, so suggestions also fit how students write.
+    "thealgorithms": "https://github.com/TheAlgorithms/Python",
+    "geekcomputers": "https://github.com/geekcomputers/Python",
 }
 
 
