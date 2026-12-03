@@ -34,10 +34,23 @@ def keep_file(path):
     return True
 
 
-def tokenize_source(source_bytes):
+def tokenize_source(source_bytes, partial=False):
     """Turn Python source into a token list: names, numbers and operators kept,
-    strings -> <STR>, line ends/indent/dedent -> <NL>/<INDENT>/<DEDENT>, comments dropped."""
+    strings -> <STR>, line ends/indent/dedent -> <NL>/<INDENT>/<DEDENT>, comments dropped.
+    partial=True is for unfinished code typed in the editor: keep the tokens read
+    before any error and drop the line end / dedents Python adds at end of input."""
     out = []
+    try:
+        _read_tokens(source_bytes, out, partial)
+    except (tokenize.TokenError, SyntaxError):
+        if not partial:
+            raise
+    while partial and out and out[-1] == "<DEDENT>":
+        out.pop()
+    return out
+
+
+def _read_tokens(source_bytes, out, partial):
     fstring_depth = 0  # Python 3.12 splits f-strings into pieces; we collapse them to one <STR>
     for tok in tokenize.tokenize(io.BytesIO(source_bytes).readline):
         name = tokenize.tok_name[tok.type]
@@ -54,13 +67,13 @@ def tokenize_source(source_bytes):
         elif name == "STRING":
             out.append("<STR>")
         elif name == "NEWLINE":
-            out.append("<NL>")
+            if not (partial and tok.string == ""):  # "" = line end Python invented at EOF
+                out.append("<NL>")
         elif name == "INDENT":
             out.append("<INDENT>")
         elif name == "DEDENT":
             out.append("<DEDENT>")
         # COMMENT, NL (blank/continued lines), ENCODING, ENDMARKER are dropped
-    return out
 
 
 def choose_test_repos(token_counts):
