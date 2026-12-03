@@ -34,20 +34,21 @@ def keep_file(path):
     return True
 
 
-def tokenize_source(source_bytes, partial=False):
+def tokenize_source(source_bytes, partial=False, with_pos=False):
     """Turn Python source into a token list: names, numbers and operators kept,
     strings -> <STR>, line ends/indent/dedent -> <NL>/<INDENT>/<DEDENT>, comments dropped.
     partial=True is for unfinished code typed in the editor: keep the tokens read
-    before any error and drop the line end / dedents Python adds at end of input."""
+    before any error and drop the line end / dedents Python adds at end of input.
+    with_pos=True returns (token, (row, col)) pairs instead of plain tokens."""
     out = []
     try:
         _read_tokens(source_bytes, out, partial)
     except (tokenize.TokenError, SyntaxError):
         if not partial:
             raise
-    while partial and out and out[-1] == "<DEDENT>":
+    while partial and out and out[-1][0] == "<DEDENT>":
         out.pop()
-    return out
+    return out if with_pos else [t for t, _ in out]
 
 
 def _read_tokens(source_bytes, out, partial):
@@ -59,20 +60,20 @@ def _read_tokens(source_bytes, out, partial):
         elif name == "FSTRING_END":
             fstring_depth -= 1
             if fstring_depth == 0:
-                out.append("<STR>")
+                out.append(("<STR>", tok.start))
         elif fstring_depth > 0:
             continue
         elif name in ("NAME", "NUMBER", "OP"):
-            out.append(tok.string)
+            out.append((tok.string, tok.start))
         elif name == "STRING":
-            out.append("<STR>")
+            out.append(("<STR>", tok.start))
         elif name == "NEWLINE":
             if not (partial and tok.string == ""):  # "" = line end Python invented at EOF
-                out.append("<NL>")
+                out.append(("<NL>", tok.start))
         elif name == "INDENT":
-            out.append("<INDENT>")
+            out.append(("<INDENT>", tok.start))
         elif name == "DEDENT":
-            out.append("<DEDENT>")
+            out.append(("<DEDENT>", tok.start))
         # COMMENT, NL (blank/continued lines), ENCODING, ENDMARKER are dropped
 
 

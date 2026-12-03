@@ -156,18 +156,27 @@ class LetterModel:
         return sorted(done, key=done.get, reverse=True)[:topk]
 
 
-def load_training(fraction=1.0):
-    """Training tokens and raw training text from the train repos in data/split.json."""
+def load_training(fraction=1.0, exclude=()):
+    """Training tokens and raw training text from the train repos in data/split.json.
+    exclude: file paths to leave out (the held-out diagnostic files); those runs
+    re-tokenize file by file, which is slower than the data/tokens.pkl cache."""
+    from prep import tokenize_source
     split = json.load(open("data/split.json"))
     with open("data/tokens.pkl", "rb") as f:
         tokens = pickle.load(f)
+    exclude = set(exclude)
     train_tokens, texts = [], []
     for repo in split["train"]:
-        t = tokens[repo]
-        train_tokens += t[: int(len(t) * fraction)]
-        files = split["files"][repo]
-        for path in files[: max(1, int(len(files) * fraction))]:
-            texts.append(open(f"data/raw/{path}", encoding="utf-8", errors="replace").read())
+        files = [p for p in split["files"][repo] if p not in exclude]
+        files = files[: max(1, int(len(files) * fraction))]
+        if not exclude:
+            t = tokens[repo]
+            train_tokens += t[: int(len(t) * fraction)]
+        for path in files:
+            raw = open(f"data/raw/{path}", "rb").read()
+            texts.append(raw.decode("utf-8", errors="replace"))
+            if exclude:
+                train_tokens += tokenize_source(raw)
     return train_tokens, "\n".join(texts)
 
 
