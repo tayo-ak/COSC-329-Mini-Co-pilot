@@ -11,14 +11,14 @@ Date: 2026-12-02
   - BSD-3-Clause (8): click, django, flask, numpy, pandas, scikit-learn, scrapy, sympy
   - MIT (3): sqlalchemy, TheAlgorithms/Python, geekcomputers/Python
   - Apache-2.0 (1): requests
-- Reason: permissive licenses allow use and citation; a mix of web, command-line and utility projects gives varied code styles.
+- Reason: permissive licenses allow use and citation; a mix of data science, math and student code gives varied code styles.
 
 ### Train/test split
 - Question: how to divide the code into training and test sets?
 - Options: split by line, by file, or by repo; chosen at random or by hand.
-- Choice: about 70/30 by repo, with test repos chosen at random using a fixed seed (329). The actual token percentage will be reported.
+- Choice: about 70/30 by repo. Repos are shuffled with a fixed seed (329), then added to the test set one at a time only if the test set stays at or under 30% of the tokens. The actual token percentage will be reported.
 - Result: 6 train repos (numpy, pandas, scikit-learn, scrapy, sympy, thealgorithms) and 6 test repos (sqlalchemy, requests, click, django, flask, geekcomputers). Tokens: 72.0% train, 28.0% test, of 7,341,956 total.
-- Reason: splitting by repo keeps code the model has seen out of the test set, so results are not inflated. Random choice avoids picking test repos that happen to suit the model.
+- Reason: splitting by repo keeps code the model has seen out of the test set, so results are not inflated. Random choice avoids picking test repos that happen to suit the model. Limitation: a very large repo may be skipped for the test set because it would exceed 30%, so large repos are more likely to be in training.
 
 ## Models
 
