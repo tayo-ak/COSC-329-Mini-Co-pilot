@@ -1,0 +1,11 @@
+repo,url,commit,license_file,py_files
+django,https://github.com/django/django,5b0c26e7f6165433e212b27939e6e7940e0eb471,LICENSE,2943
+scikit-learn,https://github.com/scikit-learn/scikit-learn,990620c9c9e9b331e18da617dfb0c7ebddfe5a96,COPYING,1043
+pandas,https://github.com/pandas-dev/pandas,b7c5ab1ce34ffe264204b86cd25090bc42a98cf4,LICENSE,1555
+flask,https://github.com/pallets/flask,49943b5a94413a530761350f04e896f76e8d620e,LICENSE.txt,83
+requests,https://github.com/psf/requests,3c7baaa05ab4aa49cc819ce3a819d260de19c157,LICENSE,37
+sqlalchemy,https://github.com/sqlalchemy/sqlalchemy,b0f97f56cc71a1ec96f39c76bdef36f453b81cc6,LICENSE,679
+sympy,https://github.com/sympy/sympy,62a9bf72e1f5fcd338e804809d83721a180aaad3,LICENSE,1610
+numpy,https://github.com/numpy/numpy,744cbe9133741f740da7a548d1ef6f873c4b0fcf,LICENSE.txt,498
+click,https://github.com/pallets/click,08b803cf32ceb2ae6a772c62d5da42757a897d44,LICENSE.txt,91
+scrapy,https://github.com/scrapy/scrapy,7cfd335975661534e9f6b7d6e267f01ff1c79bca,LICENSE,557
