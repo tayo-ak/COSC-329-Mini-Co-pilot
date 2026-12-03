@@ -49,7 +49,7 @@ Date: 2026-12-02
 - Question: how many cut points to test on?
 - Options: 500, 1,500 or 5,000.
 - Choice: 1,500 random cut points in the test repos, the same for every model, with seed 42.
-- Reason: at about 30% accuracy, 1,500 samples gives roughly +/-2.3 points (about +/-1.7 at 12%), precise enough to compare models. 5,000 takes much longer, and 500 is too noisy.
+- Reason: at the best model's measured accuracy (word n-gram: 35.8% top-5, 20.3% top-1), 1,500 samples gives roughly +/-2.4 points for top-5 and +/-2.0 points for top-1 (95% margin = 1.96 * sqrt(p * (1 - p) / 1500)), precise enough to compare models. 5,000 takes much longer, and 500 is too noisy.
 
 ### What counts as a target
 - Question: which next words are predicted?
@@ -76,7 +76,7 @@ Date: 2026-12-02
 
 ## Rule for the best model (written before seeing results)
 - Primary: highest top-5 accuracy, because the editor shows five suggestions.
-- Ties: differences under about 2.5 points (the margin of error for 1,500 samples) count as ties.
+- Ties: differences under about 2.4 points (the margin of error for top-5 accuracy with 1,500 samples) count as ties.
 - Tie-breaker: the faster model, then the simpler one.
 
 ## Second model for the editor comparison
