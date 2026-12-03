@@ -57,6 +57,20 @@ Date: 2026-12-02
 - Choice: identifiers and keywords only.
 - Reason: pure numbers (for example, big lookup tables in some files) would take a large share of the cut points and skew the scores without testing code understanding.
 
+### How cut points are spread over the test repos
+- Question: should the 1,500 cut points be spread evenly over all test code, or evenly over the test repos?
+- Options: uniform over all identifier positions (big repos dominate), or an equal number per test repo.
+- Choice: an equal number per test repo (250 each for the 6 test repos), seed 42.
+- Reason: with uniform sampling, django and sqlalchemy would supply most of the samples and the student code (geekcomputers) only a small share. Equal samples give every repo, including the student one, a fair say, and make per-repo scores equally precise. The overall score is the average over repos.
+
+### Diagnostic for the sanity check
+- Question: if word n-gram top-1 falls outside about 10-20%, how do we tell a bug from a real difference in code style?
+- Context: the random split put science and math code (numpy, pandas, scikit-learn, sympy) in training and web and command-line code (django, flask, requests, click, sqlalchemy) in test.
+- Options: hold out 10% of the files from each training repo; hold out one whole training repo; no hold-out, only per-repo scores.
+- Choice: hold out 10% of the files from each training repo (random, seed 329, the same seed as the repo split) and leave them out of training. Report top-1 and top-5 on these files and on each test repo separately.
+- Reason: if the held-out training-style files score in the normal range but the test repos score lower, the code works and the gap comes from the style difference. Holding out 10% from every repo covers all training styles and only shrinks training by about 10%.
+- Seeds: 329 decides how the data is split (test repos, held-out files); 42 decides which cut points are tested.
+
 ### Metrics
 - Top-1 accuracy, top-5 accuracy, and normalized edit distance (Levenshtein distance divided by the longer word's length) of the top suggestion.
 
