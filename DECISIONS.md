@@ -1,0 +1,74 @@
+# Project decisions (set before running the evaluation)
+
+Date: 2026-12-02
+
+## Data
+
+### Repos
+- Question: which Python projects to learn from?
+- Options: any permissive-license Python repos.
+- Choice: the 12 repos listed in data/sources.csv (MIT, BSD or Apache-2.0 licenses, checked against each repo's LICENSE file, see SOURCES.md):
+  - BSD-3-Clause (8): click, django, flask, numpy, pandas, scikit-learn, scrapy, sympy
+  - MIT (3): sqlalchemy, TheAlgorithms/Python, geekcomputers/Python
+  - Apache-2.0 (1): requests
+- Reason: permissive licenses allow use and citation; a mix of web, command-line and utility projects gives varied code styles.
+
+### Train/test split
+- Question: how to divide the code into training and test sets?
+- Options: split by line, by file, or by repo; chosen at random or by hand.
+- Choice: about 70/30 by repo, with test repos chosen at random using a fixed seed (329). The actual token percentage will be reported.
+- Result: 6 train repos (numpy, pandas, scikit-learn, scrapy, sympy, thealgorithms) and 6 test repos (sqlalchemy, requests, click, django, flask, geekcomputers). Tokens: 72.0% train, 28.0% test, of 7,341,956 total.
+- Reason: splitting by repo keeps code the model has seen out of the test set, so results are not inflated. Random choice avoids picking test repos that happen to suit the model.
+
+## Models
+
+### Rare-word rule
+- Question: which words should be treated as "unknown"?
+- Options: words seen once, 2 times or fewer, or 5 times or fewer.
+- Choice: words seen only once become <UNK>.
+- Reason: in the training repos, words seen once are about 16% of the vocabulary but only 0.2% of the tokens, so this removes one-off names while losing almost no data. A stricter rule would turn 0.9% to 2.5% of tokens into <UNK>.
+
+### Backoff value
+- Question: how much should a suggestion's score drop each time the model falls back to a shorter context?
+- Options: 0.2, 0.4 or 0.6.
+- Choice: 0.4.
+- Reason: 0.4 is the commonly used default for stupid backoff, and matches the idea that a match on longer context is more trustworthy than a match on shorter context. I did not tune it, to avoid fitting it to the test data.
+
+### Letter model beam width
+- Question: how many partial words to keep while building a word letter by letter?
+- Options: 4, 8 or 16.
+- Choice: 8.
+- Reason: the editor shows 5 suggestions, so the beam must be wider than 5. 16 is slower for little extra benefit.
+
+### n values
+- Both the word and the letter model are tested with n = 1 to 10, as the assignment requires.
+
+## Evaluation
+
+### Sample size and randomness
+- Question: how many cut points to test on?
+- Options: 500, 1,500 or 5,000.
+- Choice: 1,500 random cut points in the test repos, the same for every model, with seed 42.
+- Reason: at about 30% accuracy, 1,500 samples gives roughly +/-2.3 points (about +/-1.7 at 12%), precise enough to compare models. 5,000 takes much longer, and 500 is too noisy.
+
+### What counts as a target
+- Question: which next words are predicted?
+- Options: every token, or only identifiers and keywords.
+- Choice: identifiers and keywords only.
+- Reason: pure numbers (for example, big lookup tables in some files) would take a large share of the cut points and skew the scores without testing code understanding.
+
+### Metrics
+- Top-1 accuracy, top-5 accuracy, and normalized edit distance (Levenshtein distance divided by the longer word's length) of the top suggestion.
+
+## Rule for the best model (written before seeing results)
+- Primary: highest top-5 accuracy, because the editor shows five suggestions.
+- Ties: differences under about 2.5 points (the margin of error for 1,500 samples) count as ties.
+- Tie-breaker: the faster model, then the simpler one.
+
+## Second model for the editor comparison
+- Choice: the letter n-gram model.
+- Reason: it works from characters instead of whole words, so the comparison with the best model is informative.
+
+## Notes and changes
+- (Add dated notes here if anything changes.)
+- 2026-12-02: repo folders are data/raw/<repo> (short names matching sources.csv), not data/raw/<owner>__<repo>.
