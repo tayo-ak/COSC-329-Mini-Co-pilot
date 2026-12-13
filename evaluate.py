@@ -1,4 +1,4 @@
-"""A4: Evaluate the word and letter models at n = 1..10.
+"""A4: Evaluate the word and letter models at n = 1..10, and the AST model.
 
 Next-word prediction is treated as supervised classification (class slides: ML,
 Supervised Learning pp. 10-11): the label is the next identifier/keyword, the
@@ -16,6 +16,7 @@ import random
 import time
 from collections import defaultdict
 
+from ast_model import ASTModel
 from models import LetterModel, WordModel, is_word, load_training
 from prep import tokenize_source
 
@@ -73,16 +74,22 @@ def sample_cut_points(files, rng):
         offset = line_starts[row - 1] + col
         samples.append({"file": path, "index": i, "target": toks[i][0],
                         "tokens_before": [t for t, _ in toks[max(0, i - 12):i]],
-                        "text_before": text[max(0, offset - 60):offset]})
+                        "text_before": text[max(0, offset - 60):offset], "offset": offset})
     return samples
 
 
-def score(model, samples, n, use_text):
+def code_before(sample):
+    """All the code before the cut point (the AST model needs the whole file so far)."""
+    raw = open(f"data/raw/{sample['file']}", "rb").read()
+    return raw.decode("utf-8", errors="replace")[:sample["offset"]]
+
+
+def score(model, samples, n, contexts):
     """Top-1, top-5, mean normalized edit distance of the top-1 guess, ms per prediction."""
     top1 = top5 = edit = 0.0
     start = time.perf_counter()
-    for s in samples:
-        guesses = model.predict(s["text_before"] if use_text else s["tokens_before"], n, topk=5)
+    for s, context in zip(samples, contexts):
+        guesses = model.predict(context, n, topk=5)
         top1 += bool(guesses) and guesses[0] == s["target"]
         top5 += s["target"] in guesses
         edit += norm_edit(guesses[0] if guesses else "", s["target"])
@@ -103,18 +110,24 @@ def main():
     t0 = time.time()
     train_tokens, text = load_training(exclude=held)
     vocab = set(train_tokens)
-    models = {"word": (WordModel(train_tokens), False), "letter": (LetterModel(text), True)}
+    exclude = set(held)
+    train_files = [f for repo in split["train"] for f in split["files"][repo] if f not in exclude]
+    # name: (model, n values to test, what the model reads before the cut point)
+    models = {"word": (WordModel(train_tokens), N_VALUES, lambda s: s["tokens_before"]),
+              "letter": (LetterModel(text), N_VALUES, lambda s: s["text_before"]),
+              "ast": (ASTModel(train_files, train_tokens), ["-"], code_before)}  # has no n
     print(f"Trained on {len(train_tokens):,} tokens / {len(text):,} chars in {time.time() - t0:.0f}s")
 
     results = {"oov": {g: sum(s["target"] not in vocab for s in ss) / len(ss) for g, ss in groups.items()},
                "scores": defaultdict(dict)}
-    for name, (model, use_text) in models.items():
-        for n in N_VALUES:
-            per_group = {g: score(model, ss, n, use_text) for g, ss in groups.items()}
+    for name, (model, n_values, get_context) in models.items():
+        contexts = {g: [get_context(s) for s in ss] for g, ss in groups.items()}
+        for n in n_values:
+            per_group = {g: score(model, ss, n, contexts[g]) for g, ss in groups.items()}
             test = [per_group[r] for r in split["test"]]
             overall = {m: sum(r[m] for r in test) / len(test) for m in test[0]}
             results["scores"][name][n] = {"test": overall, "groups": per_group}
-            print(f"{name:6} n={n:2}  top1 {overall['top1']:.1%}  top5 {overall['top5']:.1%}  "
+            print(f"{name:6} n={n:>2}  top1 {overall['top1']:.1%}  top5 {overall['top5']:.1%}  "
                   f"edit {overall['edit']:.3f}  {overall['ms']:.0f} ms  "
                   f"| heldout top1 {per_group['heldout']['top1']:.1%}", flush=True)
 
@@ -135,7 +148,7 @@ def write_table(results, test_repos):
             lines.append(f"| {name} | {n} | {t['top1']:.1%} | {t['top5']:.1%} | {t['edit']:.3f} | "
                          f"{t['ms']:.0f} | {h['top1']:.1%} | {h['top5']:.1%} |")
     lines += ["", "## Top-5 per group at each model's best n (by test top-5)", "",
-              "| Group | " + " | ".join(results["scores"]) + " |", "|---|---|---|"]
+              "| Group | " + " | ".join(results["scores"]) + " |", "|---|" + "---|" * len(results["scores"])]
     best = {m: max(by_n, key=lambda n: by_n[n]["test"]["top5"]) for m, by_n in results["scores"].items()}
     for g in list(test_repos) + ["heldout"]:
         cells = [f"{results['scores'][m][best[m]]['groups'][g]['top5']:.1%} (n={best[m]})" for m in best]
