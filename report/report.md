@@ -219,7 +219,7 @@ I would start with the change that targets the biggest gap: using names from the
 
 ## 8. Editor experience
 
-The editor updates its suggestions when typing pauses. You can switch between the three models, change n, and press Tab to complete a word. Once trained, the AST model is saved to disk and is ready in under a second, while the word and letter models are rebuilt each time the editor opens.
+The editor updates its suggestions when typing pauses. You can switch between the three models, change n, and press Tab to complete a word. It starts with the AST model and n = 3; n only applies to the word and letter models. Once trained, the AST model is saved to disk and is ready in under a second, while the word and letter models are rebuilt each time the editor opens.
 
 <p><img src="../docs/editor_ast.png" alt="Figure 2" width="620"></p>
 

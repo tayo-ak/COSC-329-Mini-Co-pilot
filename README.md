@@ -47,7 +47,9 @@ The time per prediction will vary.
 
 **Using the editor.** Type in the box and the suggestions update when you pause.
 Press Tab in the middle of a word to accept the first suggestion, or double-click any
-suggestion. Choose the model and n at the top. The AST model has no n.
+suggestion. Choose the model and n at the top. The editor
+starts with the AST model and n = 3. The AST model has no n, so n only applies to the word
+and letter models.
 
 ## File structure
 
