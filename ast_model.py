@@ -1,18 +1,4 @@
-"""AST model: suggest the words most often used at the same place in the syntax tree.
-
-The n-gram models look at the words before the cursor. This one ignores variable
-names and looks only at the structure: "inside the arguments of a call", "after
-'import'", "at the start of a line in a class body", and so on.
-
-1. Put a placeholder name at the cursor, close any open brackets, and parse the
-   unfinished code with tree-sitter, which still gives a tree for broken code.
-2. Describe the placeholder's position, from specific to general (see describe()).
-3. Count which word came next in each position in the training code. Unseen
-   positions fall back to a more general one with the same stupid backoff and
-   the same <UNK> rule as the n-gram models.
-
-Training cuts the code at random positions and parses only what comes before, so
-the model trains on the same kind of unfinished code it sees when predicting.
+"""AST model: suggests the words most often used at the same place in the syntax tree.
 
 Run:  python ast_model.py   (train, save data/ast_model.pkl, print examples)
 """
@@ -31,8 +17,8 @@ from tree_sitter import Language, Parser
 from models import BACKOFF, is_word
 from prep import tokenize_source
 
-TRAIN_SAMPLES = 100_000   # random training positions
-TRAIN_SEED = 329          # same seed as the repo split
+TRAIN_SAMPLES = 100_000 
+TRAIN_SEED = 329        
 CACHE = Path("data/ast_model.pkl")
 
 LANGUAGE = Language(tree_sitter_python.language())
@@ -41,14 +27,13 @@ PLACEHOLDER = "PLACEHOLDER_"
 CLOSER = {"(": ")", "[": "]", "{": "}"}
 LINE_BREAKS = {"<NL>", "<INDENT>", "<DEDENT>"}
 HEADERS = {"if", "elif", "else", "for", "while", "with", "def", "class", "try",
-           "except", "finally", "async"}  # lines that need a ":" to parse
+           "except", "finally", "async"}  # lines that need a ":"
 KEYWORDS = frozenset(keyword.kwlist)
-NODE_NAMES = {"None": "none", "True": "true", "False": "false"}  # tree-sitter's spelling
+NODE_NAMES = {"None": "none", "True": "true", "False": "false"}
 
 
 def closing_text(tokens):
-    """What to add after the placeholder so the last line can parse:
-    closing brackets, plus ":" if the line is an unfinished header like "for i in"."""
+    """Closing brackets, plus ":" for an unfinished header, so the last line can parse."""
     brackets, first, has_colon = [], None, False
     for t in tokens:
         if t in LINE_BREAKS and not brackets:
@@ -66,14 +51,13 @@ def closing_text(tokens):
 
 
 def find_placeholder(before, closing):
-    """Parse the unfinished code (bytes) and return the placeholder's node."""
+    """Parse the unfinished code and return the placeholder's node."""
     tree = PARSER.parse(before + (PLACEHOLDER + closing).encode())
     return tree.root_node.descendant_for_byte_range(len(before), len(before) + len(PLACEHOLDER))
 
 
 def label(node):
-    """Keywords and punctuation are their own type in tree-sitter ("in", "("), and
-    names are just "identifier", so a type never reveals a variable name."""
+    """Node type, or <START> if there is no node."""
     return node.type if node is not None else "<START>"
 
 
@@ -84,11 +68,10 @@ def last_leaf(node):
 
 
 def describe(leaf):
-    """Position of the cursor as a list of keys, most specific first:
-    (token before, parent, grandparent, great-grandparent) down to (token before)."""
+    """Keys for the cursor position, most specific first."""
     node = leaf
     while node.parent and node.parent.parent and node.parent.start_byte == node.start_byte:
-        node = node.parent  # climb to the largest piece of code that starts at the cursor
+        node = node.parent  # largest node starting at the cursor
     before = label(last_leaf(node.prev_sibling))
     if node.parent and node.parent.type in ("block", "module"):
         before = "line after " + label(node.prev_sibling)
@@ -101,18 +84,17 @@ def describe(leaf):
 
 
 def allowed_keywords(leaf):
-    """Keywords Python's grammar accepts at the cursor. tree-sitter records which parser
-    state it was in when it reached the placeholder, and can list what may follow it."""
+    """Keywords Python's grammar accepts at the cursor."""
     beside = leaf.prev_sibling
     if (leaf.parent.type == "ERROR" or (beside and beside.type == "ERROR")
             or leaf.parse_state >= LANGUAGE.parse_state_count):
-        return KEYWORDS  # tree-sitter is recovering from an error, so its state is unreliable
+        return KEYWORDS  # state is unreliable after an error
     legal = set(LANGUAGE.lookahead_iterator(leaf.parse_state).names())
     return {k for k in KEYWORDS if NODE_NAMES.get(k, k) in legal}
 
 
 def count_file(job):
-    """Positions and next words for the sampled tokens of one file (runs in a worker)."""
+    """(position, next word) pairs for the sampled tokens of one file."""
     path, picks = job
     raw = open(f"data/raw/{path}", "rb").read()
     tokens = tokenize_source(raw, with_pos=True)
@@ -124,7 +106,7 @@ def count_file(job):
     words = [i for i, (t, _) in enumerate(tokens) if is_word(t)]
     names = [t for t, _ in tokens]
     out = []
-    if not words:  # e.g. a file with only a docstring
+    if not words:
         return out
     for share in picks:
         i = words[int(share * len(words))]
@@ -136,10 +118,10 @@ def count_file(job):
 
 
 class ASTModel:
-    check_grammar = True  # leave out keywords the grammar does not allow at the cursor
+    check_grammar = True  # block keywords that are not legal here
 
     def __init__(self, files, train_tokens, samples=TRAIN_SAMPLES):
-        """files: training files. train_tokens: used for <UNK> and the overall word counts."""
+        """train_tokens: used for <UNK> and the overall word counts."""
         counts = Counter(t for t in train_tokens if is_word(t))
         self.unigram = {w: c for w, c in counts.items() if c > 1}  # seen once -> <UNK>
         self.total = sum(counts.values())
@@ -152,7 +134,7 @@ class ASTModel:
 
     @staticmethod
     def _sample(files, samples):
-        """Choose random positions (bigger files get more) and parse them in parallel."""
+        """Parse random positions in parallel; bigger files get more."""
         rng = random.Random(TRAIN_SEED)
         sizes = [Path(f"data/raw/{f}").stat().st_size for f in files]
         picks = defaultdict(list)
@@ -162,8 +144,7 @@ class ASTModel:
             yield from pool.map(count_file, sorted(picks.items()), chunksize=8)
 
     def predict(self, context, n=None, topk=5, prefix=""):
-        """context: all the code before the cursor. n is ignored (there is no n here);
-        it is accepted so every model can be called the same way."""
+        """context: all the code before the cursor. n is ignored."""
         tokens = tokenize_source(context.encode(), partial=True)
         leaf = find_placeholder(context.encode(), closing_text(tokens))
         banned = KEYWORDS - allowed_keywords(leaf) if self.check_grammar else frozenset()
@@ -177,7 +158,7 @@ class ASTModel:
 
     @staticmethod
     def _add(score, counts, weight, prefix, banned):
-        """Give each new word weight * count / total; words already scored keep their score."""
+        """Score new words with weight * count / total."""
         total = sum(counts.values())
         for word, c in counts.items():
             if (word not in score and word not in banned and word != "<UNK>"
@@ -186,7 +167,7 @@ class ASTModel:
 
 
 def load_ast_model(files, train_tokens):
-    """Full-training model for the editor: read from CACHE, or train and save it."""
+    """Read the model from CACHE, or train and save it."""
     if CACHE.exists():
         with open(CACHE, "rb") as f:
             model = ASTModel.__new__(ASTModel)
@@ -203,7 +184,7 @@ if __name__ == "__main__":
 
     split = json.load(open("data/split.json"))
     train_files = [f for repo in split["train"] for f in split["files"][repo]]
-    CACHE.unlink(missing_ok=True)  # running this file always retrains
+    CACHE.unlink(missing_ok=True)  # always retrain
     t0 = time.time()
     model = load_ast_model(train_files, load_training()[0])
     print(f"Trained on {TRAIN_SAMPLES:,} positions in {time.time() - t0:.0f}s: "

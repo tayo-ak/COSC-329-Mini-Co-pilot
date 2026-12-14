@@ -1,9 +1,5 @@
 """A3: Word n-gram and letter n-gram models with stupid backoff.
 
-Markov assumption (class slides, Independence pp. 5-8, 11, 25-26): the next word
-is treated as conditionally independent of everything except the previous n-1
-tokens (or characters). That is what makes counting possible at all.
-
 Run:  python models.py            (full training data)
       python models.py --slice 0.1 (first 10% of each training repo, quick test)
 """
@@ -17,21 +13,18 @@ from collections import Counter
 
 import numpy as np
 
-BACKOFF = 0.4      # stupid backoff factor (DECISIONS.md)
+BACKOFF = 0.4
 BEAM = 8           # letter model beam width (DECISIONS.md)
 MAX_WORD_LEN = 25
 WORD_RE = re.compile(r"[A-Za-z_]\w*", re.ASCII)  # identifiers and keywords only
 
 
 def is_word(w):
-    return bool(WORD_RE.fullmatch(w))  # fullmatch: "$" would also accept a trailing "\n"
+    return bool(WORD_RE.fullmatch(w))
 
 
 def backoff_scores(levels, unigram, size, allowed):
-    """Stupid backoff. levels = next-item count arrays, longest context first.
-    A candidate scores count/total at the longest context where it was seen,
-    times BACKOFF for every step down. Unseen items still get a unigram score,
-    so nothing gets zero unless it never appears in training."""
+    """Stupid backoff. levels = next-item count arrays, longest context first."""
     score = np.zeros(size)
     filled = ~allowed
     weight = 1.0
@@ -46,9 +39,7 @@ def backoff_scores(levels, unigram, size, allowed):
 
 
 class WordModel:
-    """Token n-gram. Instead of storing every n-gram (tens of millions of
-    entries), it keeps the training token ids and an index of where each token
-    occurs, then narrows those positions one context token at a time."""
+    """Token n-gram, using an index of where each token occurs."""
 
     def __init__(self, train_tokens):
         counts = Counter(train_tokens)
@@ -60,8 +51,8 @@ class WordModel:
         self.unigram = np.bincount(self.ids, minlength=len(self.vocab))
         self.words = np.array([is_word(w) for w in self.vocab])
 
-    def predict(self, context, n, topk=5, prefix=""):
-        """context: list of tokens before the cursor. Returns up to topk words."""
+    def scores(self, context, n, prefix=""):
+        """Backoff score for every vocabulary word. context: list of tokens."""
         V = len(self.vocab)
         ctx = [self.index.get(t, 0) for t in context][-(n - 1):] if n > 1 else []
         allowed = self.words.copy()
@@ -73,24 +64,24 @@ class WordModel:
             pos = self.order[self.starts[last]:self.starts[last + 1]]
             pos = pos[pos + 1 < len(self.ids)]
             for j in range(1, len(ctx) + 1):
-                if j > 1:  # keep only positions where the j-th previous token also matches
+                if j > 1:  # j-th previous token must match too
                     pos = pos[pos - j + 1 >= 0]
                     pos = pos[self.ids[pos - j + 1] == ctx[-j]]
                 if len(pos) == 0:
                     break
                 levels.append(np.bincount(self.ids[pos + 1], minlength=V))
-        # longest context first; contexts never seen in training count as empty (pure backoff)
+        # longest context first; unseen contexts count as empty
         levels = [np.zeros(V, int)] * (len(ctx) - len(levels)) + levels[::-1]
-        score = backoff_scores(levels, self.unigram, V, allowed)
+        return backoff_scores(levels, self.unigram, V, allowed)
+
+    def predict(self, context, n, topk=5, prefix=""):
+        score = self.scores(context, n, prefix)
         best = np.argsort(-score)[:topk]
         return [self.vocab[i] for i in best if score[i] > 0]
 
 
 class LetterModel:
-    """Character n-gram on raw source. Each position gets a 63-bit key made of
-    the 9 characters before it (7 bits each, most recent first). Sorting the keys
-    puts all positions with the same recent context next to each other, so any
-    context of length 1..9 is one binary search away."""
+    """Character n-gram, using sorted keys of the 9 previous characters."""
 
     def __init__(self, text):
         self.codes = np.frombuffer(text.encode("ascii", "replace"), dtype=np.uint8)  # non-ASCII -> '?'
@@ -100,8 +91,7 @@ class LetterModel:
         order = np.argsort(key)
         self.keys, self.next = key[order], self.codes[order]
         self.unigram = np.bincount(self.codes, minlength=128)
-        # Short contexts match millions of positions, so their counts are precomputed:
-        # small[1][prev] and small[2][prev2*128 + prev] give next-character counts.
+        # precomputed next-character counts for contexts of length 1 and 2
         c = self.codes.astype(np.int64)
         self.small = {1: np.bincount(c[:-1] * 128 + c[1:], minlength=128**2).reshape(128, 128),
                       2: np.bincount(c[:-2] * 128**2 + c[1:-1] * 128 + c[2:],
@@ -110,7 +100,7 @@ class LetterModel:
         self.cache = {}
 
     def char_scores(self, context, n):
-        """Stupid-backoff score for every possible next character."""
+        """Backoff score for every possible next character."""
         tail = context[-(n - 1):] if n > 1 else ""
         if (tail, n) in self.cache:
             return self.cache[tail, n]
@@ -135,14 +125,13 @@ class LetterModel:
         return score
 
     def predict(self, context, n, topk=5, prefix=""):
-        """Beam search: grow words letter by letter, keep the BEAM best partial
-        words; a word is finished when a non-identifier character comes next."""
+        """Beam search: grow words letter by letter, keeping the BEAM best."""
         beams, done = [(0.0, prefix)], {}
         for _ in range(MAX_WORD_LEN):
             candidates = []
             for logp, word in beams:
                 s = self.char_scores(context + word, n)
-                p = s / s.sum()  # stupid-backoff scores are not probabilities; normalise per step
+                p = s / s.sum()  # normalise per step
                 if is_word(word):
                     p_end = p[~self.word_chars].sum()
                     if p_end > 0:
@@ -152,14 +141,12 @@ class LetterModel:
             beams = sorted(candidates, reverse=True)[:BEAM]
             best_done = sorted(done.values(), reverse=True)[:topk]
             if not beams or (len(best_done) == topk and best_done[-1] >= beams[0][0]):
-                break  # scores only go down, so no open beam can beat the finished words
+                break  # no open beam can beat the finished words
         return sorted(done, key=done.get, reverse=True)[:topk]
 
 
 def load_training(fraction=1.0, exclude=()):
-    """Training tokens and raw training text from the train repos in data/split.json.
-    exclude: file paths to leave out (the held-out diagnostic files); those runs
-    re-tokenize file by file, which is slower than the data/tokens.pkl cache."""
+    """Training tokens and raw text. exclude: file paths to leave out."""
     from prep import tokenize_source
     split = json.load(open("data/split.json"))
     with open("data/tokens.pkl", "rb") as f:

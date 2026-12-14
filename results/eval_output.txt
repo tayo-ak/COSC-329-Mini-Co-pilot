@@ -1,0 +1,24 @@
+Sampled {'sqlalchemy': 250, 'requests': 250, 'click': 250, 'django': 250, 'flask': 250, 'geekcomputers': 250, 'heldout': 250}
+Trained on 4,805,308 tokens / 39,976,674 chars in 159s
+word   n= 1  top1 7.4%  top5 18.8%  edit 0.825  3 ms  | heldout top1 5.6%
+word   n= 2  top1 14.7%  top5 30.7%  edit 0.760  10 ms  | heldout top1 14.0%
+word   n= 3  top1 19.5%  top5 35.5%  edit 0.717  18 ms  | heldout top1 27.2%
+word   n= 4  top1 19.7%  top5 35.8%  edit 0.714  20 ms  | heldout top1 26.8%
+word   n= 5  top1 20.1%  top5 35.4%  edit 0.710  20 ms  | heldout top1 27.6%
+word   n= 6  top1 20.1%  top5 35.3%  edit 0.707  22 ms  | heldout top1 28.4%
+word   n= 7  top1 20.3%  top5 35.2%  edit 0.704  24 ms  | heldout top1 28.0%
+word   n= 8  top1 19.5%  top5 35.0%  edit 0.711  25 ms  | heldout top1 28.4%
+word   n= 9  top1 19.7%  top5 35.0%  edit 0.709  27 ms  | heldout top1 28.8%
+word   n=10  top1 19.6%  top5 34.9%  edit 0.710  24 ms  | heldout top1 29.2%
+letter n= 1  top1 0.2%  top5 1.7%  edit 0.898  1 ms  | heldout top1 0.0%
+letter n= 2  top1 0.1%  top5 1.5%  edit 0.922  2 ms  | heldout top1 0.0%
+letter n= 3  top1 3.7%  top5 10.5%  edit 0.873  3 ms  | heldout top1 3.6%
+letter n= 4  top1 11.7%  top5 27.7%  edit 0.800  5 ms  | heldout top1 10.8%
+letter n= 5  top1 14.7%  top5 30.9%  edit 0.773  9 ms  | heldout top1 14.8%
+letter n= 6  top1 18.1%  top5 33.3%  edit 0.739  12 ms  | heldout top1 19.6%
+letter n= 7  top1 18.4%  top5 34.5%  edit 0.735  16 ms  | heldout top1 20.4%
+letter n= 8  top1 19.1%  top5 35.2%  edit 0.729  24 ms  | heldout top1 21.2%
+letter n= 9  top1 18.8%  top5 34.5%  edit 0.726  31 ms  | heldout top1 26.4%
+letter n=10  top1 19.3%  top5 34.3%  edit 0.723  14 ms  | heldout top1 25.6%
+ast    n= -  top1 20.2%  top5 33.7%  edit 0.715  9 ms  | heldout top1 19.6%
+Saved results.json and results.md

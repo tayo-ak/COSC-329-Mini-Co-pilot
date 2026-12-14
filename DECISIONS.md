@@ -86,3 +86,8 @@ Date: 2026-12-02
 ## Notes and changes
 - (Add dated notes here if anything changes.)
 - 2026-12-02: repo folders are data/raw/<repo> (short names matching sources.csv), not data/raw/<owner>__<repo>.
+- 2026-12-13: AST model added (ast_model.py). It keeps the 0.4 backoff and the <UNK> rule. Checks for these choices used files from the training repos, never the test repos:
+  - Training positions: 100,000 random positions, seed 329. 300,000 gained about 1 point of top-5 but took about three times as long to train.
+  - Cursor position: described by the token before it plus up to 3 enclosing syntax levels. Positions not seen in training fall back to fewer levels. I did not compare other depths.
+  - Grammar check: keywords that Python's grammar does not allow at the cursor are not suggested, except where tree-sitter is recovering from an error. In a check on 1,387 positions it wrongly blocked the right word 7 times (0.5%).
+- 2026-12-13: the editor's default model is now the AST model, following the best-model rule above. Its top-5 (33.7%) is 2.1 points below the highest (word n = 4, 35.8%), which counts as a tie, and it was the fastest of the tied models (9 ms per prediction). Word and letter stay in the menu.

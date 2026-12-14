@@ -1,8 +1,6 @@
 """A2: Clean the corpus, tokenize it, and split it 70/30 by repo.
 
-Outputs:
-  data/split.json  - seed, train/test repos, kept files, token counts (small, in git)
-  data/tokens.pkl  - token lists per repo, a cache for the models (not in git)
+Outputs: data/split.json, data/tokens.pkl (not in git)
 Run:  python prep.py
 """
 import ast
@@ -17,7 +15,7 @@ from pathlib import Path
 RAW = Path("data/raw")
 SKIP_DIRS = {"tests", "test", "docs", "examples", "build", "dist", "vendor", "_vendor"}
 MAX_BYTES = 200 * 1024
-SPLIT_SEED = 329        # my choice for shuffling repos (see DECISIONS.md)
+SPLIT_SEED = 329
 TEST_SHARE = 0.30       # target share of tokens in the test repos
 
 
@@ -29,17 +27,15 @@ def keep_file(path):
         return False
     try:
         ast.parse(path.read_bytes())
-    except Exception:  # SyntaxError, ValueError, RecursionError, ...
+    except Exception:
         return False
     return True
 
 
 def tokenize_source(source_bytes, partial=False, with_pos=False):
-    """Turn Python source into a token list: names, numbers and operators kept,
-    strings -> <STR>, line ends/indent/dedent -> <NL>/<INDENT>/<DEDENT>, comments dropped.
-    partial=True is for unfinished code typed in the editor: keep the tokens read
-    before any error and drop the line end / dedents Python adds at end of input.
-    with_pos=True returns (token, (row, col)) pairs instead of plain tokens."""
+    """Turn Python source into a token list.
+    partial=True: unfinished code, keep the tokens read before any error.
+    with_pos=True: return (token, (row, col)) pairs."""
     out = []
     try:
         _read_tokens(source_bytes, out, partial)
@@ -52,7 +48,7 @@ def tokenize_source(source_bytes, partial=False, with_pos=False):
 
 
 def _read_tokens(source_bytes, out, partial):
-    fstring_depth = 0  # Python 3.12 splits f-strings into pieces; we collapse them to one <STR>
+    fstring_depth = 0  # collapse f-strings to one <STR>
     for tok in tokenize.tokenize(io.BytesIO(source_bytes).readline):
         name = tokenize.tok_name[tok.type]
         if name == "FSTRING_START":
@@ -68,7 +64,7 @@ def _read_tokens(source_bytes, out, partial):
         elif name == "STRING":
             out.append(("<STR>", tok.start))
         elif name == "NEWLINE":
-            if not (partial and tok.string == ""):  # "" = line end Python invented at EOF
+            if not (partial and tok.string == ""):  # "" = added at end of file
                 out.append(("<NL>", tok.start))
         elif name == "INDENT":
             out.append(("<INDENT>", tok.start))
@@ -78,9 +74,7 @@ def _read_tokens(source_bytes, out, partial):
 
 
 def choose_test_repos(token_counts):
-    """Shuffle repos with a fixed seed, then walk that order and put a repo in the
-    test set if it keeps the test share at or under TEST_SHARE. Held-out repos make
-    this a fair supervised-learning test (class slides: ML, supervised learning)."""
+    """Shuffle repos, then add each to the test set if it stays within TEST_SHARE."""
     order = sorted(token_counts)
     random.Random(SPLIT_SEED).shuffle(order)
     total = sum(token_counts.values())
@@ -93,7 +87,7 @@ def choose_test_repos(token_counts):
 
 
 def rare_word_report(train_tokens):
-    """Share of vocabulary and of all tokens made up of words seen <=1, <=2, <=5 times."""
+    """Share of vocabulary and tokens seen <=1, <=2, <=5 times."""
     counts = Counter(train_tokens)
     vocab, total = len(counts), sum(counts.values())
     print(f"\nTraining vocabulary: {vocab:,} distinct tokens, {total:,} tokens")

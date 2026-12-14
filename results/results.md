@@ -26,14 +26,18 @@
 | letter | 10 | 19.3% | 34.3% | 0.723 | 14 | 25.6% | 45.6% |
 | ast | - | 20.2% | 33.7% | 0.715 | 9 | 19.6% | 36.4% |
 
+**Best model: ast** (top-5 33.7%, 9 ms). The highest top-5 is word n=4 (35.8%). 13 models are within 2.4 points of it, which counts as a tie, and the fastest of them wins.
+
+![Accuracy against n](accuracy_vs_n.png)
+
 ## Top-5 per group at each model's best n (by test top-5)
 
 | Group | word | letter | ast |
 |---|---|---|---|
-| sqlalchemy | 31.6% (n=4) | 33.2% (n=8) | 34.4% (n=-) |
-| requests | 42.4% (n=4) | 38.0% (n=8) | 34.4% (n=-) |
-| click | 35.2% (n=4) | 36.0% (n=8) | 36.8% (n=-) |
-| django | 36.0% (n=4) | 36.8% (n=8) | 34.8% (n=-) |
-| flask | 39.6% (n=4) | 39.6% (n=8) | 36.8% (n=-) |
-| geekcomputers | 30.0% (n=4) | 27.6% (n=8) | 25.2% (n=-) |
-| heldout | 46.0% (n=4) | 42.4% (n=8) | 36.4% (n=-) |
+| sqlalchemy | 31.6% (n=4) | 33.2% (n=8) | 34.4% |
+| requests | 42.4% (n=4) | 38.0% (n=8) | 34.4% |
+| click | 35.2% (n=4) | 36.0% (n=8) | 36.8% |
+| django | 36.0% (n=4) | 36.8% (n=8) | 34.8% |
+| flask | 39.6% (n=4) | 39.6% (n=8) | 36.8% |
+| geekcomputers | 30.0% (n=4) | 27.6% (n=8) | 25.2% |
+| heldout | 46.0% (n=4) | 42.4% (n=8) | 36.4% |

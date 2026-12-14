@@ -1,0 +1,667 @@
+{
+ "training_seconds": {
+  "word": 2.34159779548645,
+  "letter": 18.492159366607666,
+  "ast": 139.58920574188232
+ },
+ "size": {
+  "training_tokens": 4805308,
+  "training_characters": 39976674,
+  "vocabulary": 57978,
+  "ast_positions": 4116,
+  "word_mb": 57.663696,
+  "letter_mb": 399.76674
+ },
+ "by_type": {
+  "all": {
+   "count": 1500,
+   "word n=4": {
+    "top1": 0.19666666666666666,
+    "top5": 0.358
+   },
+   "letter n=8": {
+    "top1": 0.19133333333333333,
+    "top5": 0.352
+   },
+   "ast": {
+    "top1": 0.202,
+    "top5": 0.3373333333333333
+   }
+  },
+  "keywords": {
+   "count": 344,
+   "word n=4": {
+    "top1": 0.4883720930232558,
+    "top5": 0.8517441860465116
+   },
+   "letter n=8": {
+    "top1": 0.5087209302325582,
+    "top5": 0.813953488372093
+   },
+   "ast": {
+    "top1": 0.5930232558139535,
+    "top5": 0.877906976744186
+   }
+  },
+  "names": {
+   "count": 1156,
+   "word n=4": {
+    "top1": 0.10986159169550173,
+    "top5": 0.21107266435986158
+   },
+   "letter n=8": {
+    "top1": 0.09688581314878893,
+    "top5": 0.21453287197231835
+   },
+   "ast": {
+    "top1": 0.08564013840830449,
+    "top5": 0.17647058823529413
+   }
+  },
+  "names seen in training": {
+   "count": 849,
+   "word n=4": {
+    "top1": 0.14958775029446408,
+    "top5": 0.287396937573616
+   },
+   "letter n=8": {
+    "top1": 0.13191990577149587,
+    "top5": 0.2921083627797409
+   },
+   "ast": {
+    "top1": 0.1166077738515901,
+    "top5": 0.24028268551236748
+   }
+  }
+ },
+ "word4_vs_ast_top5": {
+  "both": 0.2966666666666667,
+  "only word": 0.06133333333333333,
+  "only ast": 0.04066666666666666,
+  "either": 0.39866666666666667
+ },
+ "context_seen": {
+  "2": 0.9886666666666667,
+  "3": 0.802,
+  "4": 0.7073333333333334,
+  "5": 0.502,
+  "6": 0.38466666666666666,
+  "7": 0.266,
+  "8": 0.19666666666666666,
+  "9": 0.14133333333333334,
+  "10": 0.096
+ },
+ "unseen_word_already_in_file": 0.739413680781759,
+ "examples": [
+  {
+   "code": "atch\r\nimport importlib.util\r\nimport os\r\n",
+   "target": "from",
+   "word n=4": [
+    "import",
+    "from",
+    "def"
+   ],
+   "letter n=8": [
+    "import",
+    "from",
+    "USE_SYMENGINE"
+   ],
+   "ast": [
+    "from",
+    "import",
+    "doctest"
+   ]
+  },
+  {
+   "code": "          return True\r\n\r\n        return ",
+   "target": "exclusions",
+   "word n=4": [
+    "result",
+    "self",
+    "None"
+   ],
+   "letter n=8": [
+    "self",
+    "False",
+    "None"
+   ],
+   "ast": [
+    "self",
+    "result",
+    "np"
+   ]
+  },
+  {
+   "code": "de-on-set/append.\r\n\r\n    \"\"\"\r\n    key = ",
+   "target": "prop",
+   "word n=4": [
+    "key",
+    "self",
+    "padded_key"
+   ],
+   "letter n=8": [
+    "self",
+    "key",
+    "np"
+   ],
+   "ast": [
+    "self",
+    "np",
+    "True"
+   ]
+  },
+  {
+   "code": "bool(re.search(r\"[^0-9]\", spec))\r\n\r\n    ",
+   "target": "def",
+   "word n=4": [
+    "def",
+    "if",
+    "else"
+   ],
+   "letter n=8": [
+    "def",
+    "if",
+    "Examples"
+   ],
+   "ast": [
+    "def",
+    "async",
+    "class"
+   ]
+  },
+  {
+   "code": "_pk_constraint(\r\n        self,\r\n        ",
+   "target": "connection",
+   "word n=4": [
+    "other",
+    "X",
+    "expr"
+   ],
+   "letter n=8": [
+    "if",
+    "return",
+    "self"
+   ],
+   "ast": [
+    "X",
+    "axis",
+    "dtype"
+   ]
+  },
+  {
+   "code": "    pending = None\r\n\r\n            yield ",
+   "target": "from",
+   "word n=4": [
+    "from",
+    "self",
+    "CssExcelCell"
+   ],
+   "letter n=8": [
+    "from",
+    "self",
+    "Integral"
+   ],
+   "ast": [
+    "from",
+    "self",
+    "num"
+   ]
+  },
+  {
+   "code": "   return resp\r\n\r\n    def get(\r\n        ",
+   "target": "self",
+   "word n=4": [
+    "self",
+    "place",
+    "url"
+   ],
+   "letter n=8": [
+    "if",
+    "return",
+    "self"
+   ],
+   "ast": [
+    "self",
+    "f",
+    "cls"
+   ]
+  },
+  {
+   "code": " to_native_string(params)\r\n\r\n        if ",
+   "target": "params",
+   "word n=4": [
+    "not",
+    "isinstance",
+    "__name__"
+   ],
+   "letter n=8": [
+    "not",
+    "self",
+    "isinstance"
+   ],
+   "ast": [
+    "not",
+    "self",
+    "isinstance"
+   ]
+  },
+  {
+   "code": "nnections\r\n        self._pool_maxsize = ",
+   "target": "maxsize",
+   "word n=4": [
+    "self",
+    "True",
+    "False"
+   ],
+   "letter n=8": [
+    "self",
+    "len",
+    "int"
+   ],
+   "ast": [
+    "self",
+    "np",
+    "True"
+   ]
+  },
+  {
+   "code": "\r\n                fp = v\r\n\r\n            ",
+   "target": "if",
+   "word n=4": [
+    "def",
+    "else",
+    "if"
+   ],
+   "letter n=8": [
+    "if",
+    "return",
+    "self"
+   ],
+   "ast": [
+    "else",
+    "if",
+    "elif"
+   ]
+  },
+  {
+   "code": "  ):\r\n            help_names = self.ctx.",
+   "target": "command",
+   "word n=4": [
+    "items",
+    "clear",
+    "expr"
+   ],
+   "letter n=8": [
+    "clear",
+    "items",
+    "clearn"
+   ],
+   "ast": [
+    "shape",
+    "args",
+    "copy"
+   ]
+  },
+  {
+   "code": "eam, \"seekable\", None)\r\n        if x is ",
+   "target": "not",
+   "word n=4": [
+    "None",
+    "not",
+    "S"
+   ],
+   "letter n=8": [
+    "S",
+    "None",
+    "not"
+   ],
+   "ast": [
+    "None",
+    "not",
+    "S"
+   ]
+  },
+  {
+   "code": "           return _process_result([] if ",
+   "target": "self",
+   "word n=4": [
+    "params",
+    "isinstance",
+    "forbidden"
+   ],
+   "letter n=8": [
+    "isinstance",
+    "i",
+    "len"
+   ],
+   "ast": [
+    "i",
+    "isinstance",
+    "re"
+   ]
+  },
+  {
+   "code": "our!r}\").format(colour=color))\r\n\r\n\r\ndef ",
+   "target": "style",
+   "word n=4": [
+    "__repr__",
+    "__str__",
+    "__eq__"
+   ],
+   "letter n=8": [
+    "_",
+    "main",
+    "solution"
+   ],
+   "ast": [
+    "solution",
+    "_",
+    "__init__"
+   ]
+  },
+  {
+   "code": "ckType | None,\r\n    ) -> None:\r\n        ",
+   "target": "self",
+   "word n=4": [
+    "return",
+    "if",
+    "raise"
+   ],
+   "letter n=8": [
+    "if",
+    "return",
+    "self"
+   ],
+   "ast": [
+    "return",
+    "if",
+    "self"
+   ]
+  },
+  {
+   "code": "    new_class._meta.apps.register_model(",
+   "target": "new_class",
+   "word n=4": [
+    "self",
+    "values",
+    "X"
+   ],
+   "letter n=8": [
+    "x",
+    "z3_model",
+    "s"
+   ],
+   "ast": [
+    "self",
+    "X",
+    "key"
+   ]
+  },
+  {
+   "code": "lude_deployment_checks=False):\r\n        ",
+   "target": "return",
+   "word n=4": [
+    "return",
+    "if",
+    "raise"
+   ],
+   "letter n=8": [
+    "if",
+    "return",
+    "self"
+   ],
+   "ast": [
+    "return",
+    "if",
+    "self"
+   ]
+  },
+  {
+   "code": "el] = {\r\n                field: items - ",
+   "target": "objs",
+   "word n=4": [
+    "self",
+    "a",
+    "b"
+   ],
+   "letter n=8": [
+    "CHES",
+    "self",
+    "s"
+   ],
+   "ast": [
+    "A",
+    "I",
+    "self"
+   ]
+  },
+  {
+   "code": "         return self.parents[parent] or ",
+   "target": "parent_link",
+   "word n=4": [
+    "len",
+    "None",
+    "not"
+   ],
+   "letter n=8": [
+    "None",
+    "Q",
+    "in"
+   ],
+   "ast": [
+    "_is_dtype",
+    "getattr",
+    "is_list_like"
+   ]
+  },
+  {
+   "code": "     return\r\n        self.expressions = ",
+   "target": "self",
+   "word n=4": [
+    "Tuple",
+    "self",
+    "None"
+   ],
+   "letter n=8": [
+    "self",
+    "np",
+    "list"
+   ],
+   "ast": [
+    "self",
+    "np",
+    "True"
+   ]
+  },
+  {
+   "code": "e:\r\n                _external = _scheme ",
+   "target": "is",
+   "word n=4": [
+    "not",
+    "in",
+    "self"
+   ],
+   "letter n=8": [
+    "in",
+    "is",
+    "not"
+   ],
+   "ast": [
+    "if",
+    "or",
+    "is"
+   ]
+  },
+  {
+   "code": "n by default.\r\n            if _external ",
+   "target": "is",
+   "word n=4": [
+    "import",
+    "self",
+    "return"
+   ],
+   "letter n=8": [
+    "import",
+    "use",
+    "function"
+   ],
+   "ast": [
+    "is",
+    "and",
+    "in"
+   ]
+  },
+  {
+   "code": "tag(item) for item in value]\r\n\r\n    def ",
+   "target": "to_python",
+   "word n=4": [
+    "__repr__",
+    "__str__",
+    "__eq__"
+   ],
+   "letter n=8": [
+    "__init__",
+    "setup",
+    "__new__"
+   ],
+   "ast": [
+    "__init__",
+    "__sklearn_tags__",
+    "__new__"
+   ]
+  },
+  {
+   "code": "ze.setter\r\n    def max_form_memory_size(",
+   "target": "self",
+   "word n=4": [
+    "self",
+    "request",
+    "name"
+   ],
+   "letter n=8": [
+    "response",
+    "request",
+    "self"
+   ],
+   "ast": [
+    "self",
+    "cls",
+    "a"
+   ]
+  },
+  {
+   "code": ".Any:\r\n        try:\r\n            return ",
+   "target": "self",
+   "word n=4": [
+    "self",
+    "False",
+    "S"
+   ],
+   "letter n=8": [
+    "self",
+    "False",
+    "None"
+   ],
+   "ast": [
+    "self",
+    "np",
+    "Add"
+   ]
+  },
+  {
+   "code": "e=stride, bias=False),\r\n                ",
+   "target": "nn",
+   "word n=4": [
+    "set",
+    "evaluate",
+    "None"
+   ],
+   "letter n=8": [
+    "if",
+    "return",
+    "self"
+   ],
+   "ast": [
+    "dtype",
+    "self",
+    "K"
+   ]
+  },
+  {
+   "code": "f):\r\n        self.items = []\r\n\r\n    def ",
+   "target": "push",
+   "word n=4": [
+    "__repr__",
+    "__str__",
+    "__eq__"
+   ],
+   "letter n=8": [
+    "__init__",
+    "setup",
+    "__new__"
+   ],
+   "ast": [
+    "__init__",
+    "__sklearn_tags__",
+    "__new__"
+   ]
+  },
+  {
+   "code": "   def deal_card(self):\r\n        return ",
+   "target": "random",
+   "word n=4": [
+    "self",
+    "False",
+    "S"
+   ],
+   "letter n=8": [
+    "self",
+    "False",
+    "None"
+   ],
+   "ast": [
+    "self",
+    "result",
+    "np"
+   ]
+  },
+  {
+   "code": "f.n_max)\r\n        self.m = randint(self.",
+   "target": "m_min",
+   "word n=4": [
+    "args",
+    "_print",
+    "to_dense"
+   ],
+   "letter n=8": [
+    "args",
+    "_print",
+    "to_dense"
+   ],
+   "ast": [
+    "dtype",
+    "shape",
+    "args"
+   ]
+  },
+  {
+   "code": "=10)\r\ntk.OptionMenu(window, selected2, *",
+   "target": "options",
+   "word n=4": [
+    "args",
+    "self",
+    "symbols"
+   ],
+   "letter n=8": [
+    "Y",
+    "args",
+    "s2"
+   ],
+   "ast": [
+    "args",
+    "self",
+    "inputs"
+   ]
+  }
+ ]
+}

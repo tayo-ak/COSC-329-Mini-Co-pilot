@@ -1,18 +1,12 @@
 """A4: Evaluate the word and letter models at n = 1..10, and the AST model.
 
-Next-word prediction is treated as supervised classification (class slides: ML,
-Supervised Learning pp. 10-11): the label is the next identifier/keyword, the
-input is the code before it. We test only on code the models never trained on.
-
-Groups (DECISIONS.md):
-  - each of the 6 test repos: 250 cut points each (seed 42)
-  - "heldout": 10% of the training repos' files (seed 329), left out of training,
-    250 cut points. A diagnostic: same coding style as training, but unseen.
-Outputs: results.json, results.md, data/samples.json (reused by the AST model).
+Outputs: results/results.json, results/results.md, results/accuracy_vs_n.png, data/samples.json
 Run:  python evaluate.py
+      python evaluate.py --report   (rebuild the table and chart from results.json)
 """
 import json
 import random
+import sys
 import time
 from collections import defaultdict
 
@@ -25,10 +19,12 @@ HOLDOUT_SEED = 329
 PER_GROUP = 250
 HOLDOUT_SHARE = 0.10
 N_VALUES = range(1, 11)
+TIE_MARGIN = 0.024  # top-5 differences below this are ties (DECISIONS.md)
+SIMPLEST = ["word", "letter", "ast"]
 
 
 def levenshtein(a, b):
-    """Edit distance: fewest single-character inserts, deletes or swaps from a to b."""
+    """Edit distance between a and b."""
     prev = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
         cur = [i]
@@ -39,14 +35,14 @@ def levenshtein(a, b):
 
 
 def norm_edit(guess, target):
-    """Levenshtein distance divided by the longer word's length (0 = same, 1 = nothing in common)."""
+    """Edit distance divided by the longer word's length (0 = same)."""
     if not guess:
         return 1.0
     return levenshtein(guess, target) / max(len(guess), len(target))
 
 
 def holdout_files(split):
-    """10% of each training repo's files, chosen at random with seed 329."""
+    """10% of each training repo's files."""
     rng = random.Random(HOLDOUT_SEED)
     held = []
     for repo in split["train"]:
@@ -56,9 +52,7 @@ def holdout_files(split):
 
 
 def sample_cut_points(files, rng):
-    """PER_GROUP random positions whose next token is an identifier or keyword.
-    Each sample keeps the tokens before it (word model) and the raw text before
-    it (letter model)."""
+    """PER_GROUP random positions whose next token is an identifier or keyword."""
     targets = []  # (path, token index)
     cache = {}
     for path in files:
@@ -79,13 +73,13 @@ def sample_cut_points(files, rng):
 
 
 def code_before(sample):
-    """All the code before the cut point (the AST model needs the whole file so far)."""
+    """All the code before the cut point."""
     raw = open(f"data/raw/{sample['file']}", "rb").read()
     return raw.decode("utf-8", errors="replace")[:sample["offset"]]
 
 
 def score(model, samples, n, contexts):
-    """Top-1, top-5, mean normalized edit distance of the top-1 guess, ms per prediction."""
+    """Top-1, top-5, mean edit distance and ms per prediction."""
     top1 = top5 = edit = 0.0
     start = time.perf_counter()
     for s, context in zip(samples, contexts):
@@ -131,8 +125,61 @@ def main():
                   f"edit {overall['edit']:.3f}  {overall['ms']:.0f} ms  "
                   f"| heldout top1 {per_group['heldout']['top1']:.1%}", flush=True)
 
-    json.dump(results, open("results.json", "w"), indent=1)
-    write_table(results, split["test"])
+    json.dump(results, open("results/results.json", "w"), indent=1)
+    report()
+
+
+def report():
+    results = json.load(open("results/results.json"))
+    write_table(results, json.load(open("data/split.json"))["test"])
+    plot(results)
+    print("Saved results/results.md and results/accuracy_vs_n.png")
+
+
+def title(name, n):
+    return name if n == "-" else f"{name} n={n}"
+
+
+def best_model(scores):
+    """Highest top-5; ties go to the fastest model, then the simplest."""
+    rows = [(r["test"], name, n) for name, by_n in scores.items() for n, r in by_n.items()]
+    top = max(rows, key=lambda row: row[0]["top5"])
+    tied = [row for row in rows if top[0]["top5"] - row[0]["top5"] < TIE_MARGIN]
+    best = min(tied, key=lambda row: (row[0]["ms"], SIMPLEST.index(row[1])))
+    return best, top, tied
+
+
+def plot(results):
+    """Top-5 and top-1 accuracy against n."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    ink, muted, grid = "#191919", "#666666", "#e4e4e4"
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), sharey=True)
+    for ax, metric, heading in zip(axes, ("top5", "top1"), ("Top-5 accuracy", "Top-1 accuracy")):
+        ast = 100 * results["scores"]["ast"]["-"]["test"][metric]
+        ax.axhline(ast, color=muted, lw=1.5, dashes=(6, 4), label="AST model (no n)", zorder=2)
+        for name, color, marker in (("word", "#257de0", "o"), ("letter", "#f47230", "s")):
+            by_n = results["scores"][name]
+            ax.plot([int(n) for n in by_n], [100 * r["test"][metric] for r in by_n.values()],
+                    color=color, lw=2, marker=marker, ms=8, mec="white", mew=1.5, clip_on=False,
+                    label=f"{name.capitalize()} n-gram", zorder=3)
+        ax.text(1, ast + 0.8, f"AST {ast:.1f}%", color=ink, fontsize=9, va="bottom", ha="left",
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
+        ax.set_title(heading, color=ink, fontsize=11, loc="left")
+        ax.set_xlabel("n", color=muted)
+        ax.set_xticks(N_VALUES)
+        ax.grid(axis="y", color=grid, lw=1)
+        ax.tick_params(colors=muted, length=0)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color(grid)
+    axes[0].set_ylim(0, 42)
+    axes[0].set_ylabel("Correct predictions (%)", color=muted)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles[1:] + handles[:1], labels[1:] + labels[:1], loc="upper center", ncol=3,
+               frameon=False, labelcolor=ink)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig("results/accuracy_vs_n.png", dpi=200)
 
 
 def write_table(results, test_repos):
@@ -147,15 +194,19 @@ def write_table(results, test_repos):
             t, h = r["test"], r["groups"]["heldout"]
             lines.append(f"| {name} | {n} | {t['top1']:.1%} | {t['top5']:.1%} | {t['edit']:.3f} | "
                          f"{t['ms']:.0f} | {h['top1']:.1%} | {h['top5']:.1%} |")
+    (b, *best_id), (t, *top_id), tied = best_model(results["scores"])
+    lines += ["", f"**Best model: {title(*best_id)}** (top-5 {b['top5']:.1%}, {b['ms']:.0f} ms). "
+              f"The highest top-5 is {title(*top_id)} ({t['top5']:.1%}). {len(tied)} models are within "
+              f"{100 * TIE_MARGIN:.1f} points of it, which counts as a tie, and the fastest of them wins.",
+              "", "![Accuracy against n](accuracy_vs_n.png)"]
     lines += ["", "## Top-5 per group at each model's best n (by test top-5)", "",
               "| Group | " + " | ".join(results["scores"]) + " |", "|---|" + "---|" * len(results["scores"])]
     best = {m: max(by_n, key=lambda n: by_n[n]["test"]["top5"]) for m, by_n in results["scores"].items()}
     for g in list(test_repos) + ["heldout"]:
-        cells = [f"{results['scores'][m][best[m]]['groups'][g]['top5']:.1%} (n={best[m]})" for m in best]
+        cells = [f"{results['scores'][m][best[m]]['groups'][g]['top5']:.1%}" + ("" if best[m] == "-" else f" (n={best[m]})") for m in best]
         lines.append(f"| {g} | " + " | ".join(cells) + " |")
-    open("results.md", "w").write("\n".join(lines) + "\n")
-    print("Saved results.json and results.md")
+    open("results/results.md", "w").write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    report() if "--report" in sys.argv else main()

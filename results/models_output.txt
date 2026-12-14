@@ -1,0 +1,19 @@
+Loaded 5,283,956 tokens, 44,064,693 characters in 4.6s
+WordModel built in 4.5s
+LetterModel built in 50.5s
+'def __init__('      n= 3  word ['self', 'parent', 'integrand', 'estimator', 'settings'] (38 ms)
+                          letter ['se', 'self', 's', 'c', 'sed'] (52 ms)
+'def __init__('      n=10  word ['self', 'parent', 'integrand', 'estimator', 'settings'] (34 ms)
+                          letter ['self', 'parent', 'integrand', 'settings', 'parser'] (61 ms)
+'for i in ran'       n= 3  word ['range', 'ranked', 'random_vertices', 'ranks', 'random_symbols'] (33 ms)
+                          letter ['ran', 'rand', 'rang', 'rans', 'rany'] (4 ms)
+'for i in ran'       n=10  word ['range', 'ranks', 'random_symbols', 'ranked', 'random_vertices'] (34 ms)
+                          letter ['range', 'ranges', 'ranked', 'ransform', 'ranks'] (30 ms)
+'import numpy as '   n= 3  word ['np', 'e', 'err', 'f', 'plt'] (5 ms)
+                          letter ['a', 'of', 'the', 'if', 'is'] (6 ms)
+'import numpy as '   n=10  word ['np', 'e', 'err', 'f', '_np'] (7 ms)
+                          letter ['np', '_np', 'xp', 'jnp', '_sm'] (21 ms)
+'self.'              n= 3  word ['args', '_print', 'state', 'domain', 'dtype'] (35 ms)
+                          letter ['__', '_', 'dtype', 'dty', 'con'] (11 ms)
+'self.'              n=10  word ['args', '_print', 'state', 'domain', 'dtype'] (33 ms)
+                          letter ['args', '_print', 'state', 'domain', 'dom'] (36 ms)

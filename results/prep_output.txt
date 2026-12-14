@@ -1,0 +1,24 @@
+repo             files  skipped       tokens
+click               17       74       55,440
+django             915     2028      806,181
+flask               24       59       33,842
+geekcomputers      802       11      315,054
+numpy              249      249      379,924
+pandas             391     1164      918,703
+requests            20       17       27,737
+scikit-learn       440      603      720,070
+scrapy             215      342      204,454
+sqlalchemy         267      412      819,746
+sympy              914      696    2,554,449
+thealgorithms     1557       51      506,356
+
+Shuffled order (seed 329): ['sqlalchemy', 'requests', 'sympy', 'click', 'django', 'flask', 'thealgorithms', 'geekcomputers', 'pandas', 'scrapy', 'numpy', 'scikit-learn']
+Train (6 repos): ['numpy', 'pandas', 'scikit-learn', 'scrapy', 'sympy', 'thealgorithms']
+Test  (6 repos): ['sqlalchemy', 'requests', 'click', 'django', 'flask', 'geekcomputers']
+Tokens: train 72.0%, test 28.0% of 7,341,956
+
+Training vocabulary: 74,604 distinct tokens, 5,283,956 tokens
+  seen <= 1:  16.3% of vocabulary,  0.23% of tokens
+  seen <= 2:  40.1% of vocabulary,  0.90% of tokens
+  seen <= 5:  70.1% of vocabulary,  2.47% of tokens
+Saved data/split.json and data/tokens.pkl
